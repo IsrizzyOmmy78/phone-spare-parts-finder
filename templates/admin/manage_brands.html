@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Manage Brands - Admin{% endblock %}
+{% block content %}
+<div class="container" style="padding-top: 100px;">
+    <div class="page-header animate-on-scroll">
+        <h1 class="gradient-text">Manage Brands</h1>
+        <p style="color: rgba(255,255,255,0.6);">{{ brands.count }} brands total</p>
+    </div>
+
+    <div class="glass-card animate-on-scroll" style="padding: 2rem; margin-bottom: 2rem;">
+        <h2 style="color: #fff; margin-bottom: 1rem; font-size: 1.2rem;">Add New Brand</h2>
+        <form method="POST" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create">
+            <div style="flex: 1; min-width: 250px;">
+                <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Brand Name</label>
+                <input type="text" name="brand_name" required class="form-input" placeholder="e.g. Samsung" style="width: 100%;">
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Add Brand</button>
+        </form>
+    </div>
+
+    <div class="glass-card animate-on-scroll" style="overflow-x: auto;">
+        <table class="glass-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Brand Name</th>
+                    <th>Phones</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for brand in brands %}
+                <tr>
+                    <td>{{ brand.id }}</td>
+                    <td><strong>{{ brand.brand_name }}</strong></td>
+                    <td><span class="badge">{{ brand.phone_count }}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-ghost" onclick="openEditModal('{{ brand.id }}', '{{ brand.brand_name|escapejs }}')"><i class="fas fa-edit"></i></button>
+                        <form method="POST" style="display:inline;" onsubmit="return confirm('Delete this brand?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="brand_id" value="{{ brand.id }}">
+                            <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" style="text-align: center; padding: 2rem; color: rgba(255,255,255,0.5);">No brands found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div id="editModal" class="modal" style="display:none;">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h2 style="color:#fff;">Edit Brand</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="brand_id" id="edit_brand_id">
+                <div style="margin-bottom:1rem;">
+                    <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem;">Brand Name</label>
+                    <input type="text" name="brand_name" id="edit_brand_name" required class="form-input" style="width:100%;">
+                </div>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.glass-table { width: 100%; border-collapse: collapse; }
+.glass-table th, .glass-table td { padding: 1rem; text-align: left; color: rgba(255,255,255,0.8); border-bottom: 1px solid rgba(255,255,255,0.05); }
+.glass-table th { color: rgba(255,255,255,0.5); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
+.badge { background: rgba(102,126,234,0.2); color: #667eea; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+.modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+.modal-content { max-width: 500px; width: 90%; padding: 2rem; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+.modal-close { background: none; border: none; color: rgba(255,255,255,0.6); font-size: 1.5rem; cursor: pointer; }
+.btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+.btn-danger { background: linear-gradient(135deg, #f5576c, #ff6b6b); }
+.btn-ghost { background: rgba(255,255,255,0.1); color: #fff; }
+</style>
+
+<script>
+function openEditModal(id, name) {
+    document.getElementById('edit_brand_id').value = id;
+    document.getElementById('edit_brand_name').value = name;
+    document.getElementById('editModal').style.display = 'flex';
+}
+function closeModal() {
+    document.getElementById('editModal').style.display = 'none';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+
+{% block title %}About - Phone Spare Parts Finder{% endblock %}
+
+{% block content %}
+<style>
+    .about-hero {
+        text-align: center;
+        padding: 3rem 1rem 2rem;
+    }
+    .about-hero h1 {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 0.75rem;
+    }
+    .about-hero h1 i {
+        color: #6c63ff;
+        margin-right: 10px;
+    }
+    .about-hero p {
+        font-size: 1.05rem;
+        color: rgba(255,255,255,0.5);
+        max-width: 600px;
+        margin: 0 auto;
+        line-height: 1.7;
+    }
+    .mission-card {
+        padding: 2.5rem;
+        margin-bottom: 3rem;
+    }
+    .mission-card h2 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .mission-card h2 i {
+        color: #6c63ff;
+    }
+    .mission-card p {
+        font-size: 1rem;
+        color: rgba(255,255,255,0.6);
+        line-height: 1.8;
+        max-width: 750px;
+    }
+    .features-section {
+        margin-bottom: 3rem;
+    }
+    .features-section h2 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #fff;
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    .features-section h2 i {
+        color: #6c63ff;
+        margin-right: 10px;
+    }
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+    }
+    .feature-card {
+        padding: 2rem;
+        text-align: center;
+    }
+    .feature-card .feature-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+        background: rgba(108,99,255,0.12);
+        border: 1px solid rgba(108,99,255,0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: 1.4rem;
+        color: #6c63ff;
+    }
+    .feature-card h3 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 0.5rem;
+    }
+    .feature-card p {
+        font-size: 0.88rem;
+        color: rgba(255,255,255,0.45);
+        line-height: 1.6;
+    }
+    .team-section {
+        margin-bottom: 3rem;
+    }
+    .team-section h2 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #fff;
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    .team-section h2 i {
+        color: #6c63ff;
+        margin-right: 10px;
+    }
+    .team-placeholder {
+        text-align: center;
+        padding: 3rem 2rem;
+    }
+    .team-placeholder i {
+        font-size: 3rem;
+        color: rgba(255,255,255,0.1);
+        margin-bottom: 1rem;
+    }
+    .team-placeholder p {
+        color: rgba(255,255,255,0.35);
+        font-size: 0.95rem;
+    }
+    .cta-section {
+        text-align: center;
+        padding: 3rem 2rem;
+        margin-bottom: 1rem;
+    }
+    .cta-section h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 1rem;
+    }
+    .cta-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 32px;
+        background: linear-gradient(135deg, #6c63ff, #4834d4);
+        color: #fff;
+        border-radius: 12px;
+        text-decoration: none;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .cta-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(108,99,255,0.5);
+    }
+    @media (max-width: 768px) {
+        .features-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .about-hero h1 {
+            font-size: 1.7rem;
+        }
+    }
+    @media (max-width: 480px) {
+        .features-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="about-hero animate-slide-up">
+    <h1><i class="fas fa-info-circle"></i> About Phone Spare Parts Finder</h1>
+    <p>Your trusted platform for finding affordable, best phone spare parts across Tanzania.</p>
+</div>
+
+<div class="mission-card glass-card animate-slide-up">
+    <h2><i class="fas fa-bullseye"></i> Our Mission</h2>
+    <p>
+        Phone Spare Parts Finder was built to help people in Tanzania easily find affordable, high-quality
+        spare parts for their smartphones. We understand how frustrating it can be to search multiple shops
+        for a replacement screen, battery, or camera module. Our platform brings together pricing information
+        from trusted sellers so you can compare prices, check availability, and make informed decisions
+        without the hassle. Whether you're a phone repair technician or a phone owner looking for a
+        replacement part, we're here to make the process simple and transparent.
+    </p>
+</div>
+
+<div class="features-section animate-slide-up">
+    <h2><i class="fas fa-star"></i> What We Offer</h2>
+    <div class="features-grid">
+        <div class="feature-card glass-card">
+            <div class="feature-icon"><i class="fas fa-search"></i></div>
+            <h3>Search by Model</h3>
+            <p>Find parts instantly by searching your phone brand and model name.</p>
+        </div>
+        <div class="feature-card glass-card">
+            <div class="feature-icon"><i class="fas fa-balance-scale"></i></div>
+            <h3>Price Comparison</h3>
+            <p>Compare part prices and installation costs side by side.</p>
+        </div>
+        <div class="feature-card glass-card">
+            <div class="feature-icon"><i class="fas fa-mobile-alt"></i></div>
+            <h3>Multiple Brands</h3>
+            <p>Support for Samsung, Tecno, Infinix, Apple, Xiaomi, and more.</p>
+        </div>
+        <div class="feature-card glass-card">
+            <div class="feature-icon"><i class="fas fa-boxes"></i></div>
+            <h3>Stock Tracking</h3>
+            <p>See real-time availability status for every spare part.</p>
+        </div>
+        <div class="feature-card glass-card">
+            <div class="feature-icon"><i class="fas fa-tachometer-alt"></i></div>
+            <h3>User Dashboard</h3>
+            <p>Track your search history and save favorite phones for quick access.</p>
+        </div>
+        <div class="feature-card glass-card">
+            <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+            <h3>Admin Management</h3>
+            <p>Our admin team keeps the database updated with accurate pricing.</p>
+        </div>
+    </div>
+</div>
+
+<div class="team-section animate-slide-up">
+    <h2><i class="fas fa-users"></i> Our Team</h2>
+    <div class="team-placeholder glass-card">
+        <i class="fas fa-user-astronaut"></i>
+        <p>Meet the founder of the smartTZ company(CEO).</p>
+        <p style="margin-top:0.5rem;color:rgba(255,255,255,0.2);font-size:0.85rem;">ISIHAKA OMARY A.</p>
+    </div>
+</div>
+
+<div class="cta-section glass-card animate-slide-up">
+    <h2>Ready to find your spare part?</h2>
+    <a href="{% url 'search' %}" class="cta-btn">
+        <i class="fas fa-search"></i> Start Searching Now
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Manage Parts - Admin{% endblock %}
+{% block content %}
+<div class="container" style="padding-top: 100px;">
+    <div class="page-header animate-on-scroll">
+        <h1 class="gradient-text">Manage Spare Parts</h1>
+        <p style="color: rgba(255,255,255,0.6);">{{ parts.count }} parts total</p>
+    </div>
+
+    <div class="glass-card animate-on-scroll" style="padding: 2rem; margin-bottom: 2rem;">
+        <h2 style="color: #fff; margin-bottom: 1rem; font-size: 1.2rem;">Add New Part</h2>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                <div>
+                    <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Phone *</label>
+                    <select name="phone_id" required class="form-input" style="width:100%;">
+                        <option value="">Select Phone</option>
+                        {% for phone in phones %}
+                        <option value="{{ phone.id }}">{{ phone.brand.brand_name }} - {{ phone.model_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Part Name *</label>
+                    <input type="text" name="part_name" required class="form-input" placeholder="e.g. Screen" style="width:100%;">
+                </div>
+                <div>
+                    <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Price (TZS) *</label>
+                    <input type="number" name="price" required class="form-input" placeholder="0" style="width:100%;">
+                </div>
+                <div>
+                    <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Installation Cost (TZS)</label>
+                    <input type="number" name="installation_cost" class="form-input" placeholder="0" style="width:100%;">
+                </div>
+                <div>
+                    <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Stock Status</label>
+                    <select name="stock_status" class="form-input" style="width:100%;">
+                        <option value="in_stock">In Stock</option>
+                        <option value="low_stock">Low Stock</option>
+                        <option value="out_of_stock">Out of Stock</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 1.5rem;"><i class="fas fa-plus"></i> Add Part</button>
+        </form>
+    </div>
+
+    <div class="glass-card animate-on-scroll" style="overflow-x: auto;">
+        <table class="glass-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Phone</th>
+                    <th>Part</th>
+                    <th>Price</th>
+                    <th>Install</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for part in parts %}
+                <tr>
+                    <td>{{ part.id }}</td>
+                    <td>{{ part.phone.brand.brand_name }} {{ part.phone.model_name }}</td>
+                    <td><strong>{{ part.part_name }}</strong></td>
+                    <td>TZS {{ part.price|floatformat:0|intcomma }}</td>
+                    <td>TZS {{ part.installation_cost|floatformat:0|intcomma }}</td>
+                    <td style="color: #43e97b; font-weight: 600;">TZS {{ part.total_cost|floatformat:0|intcomma }}</td>
+                    <td>
+                        {% if part.stock_status == 'in_stock' %}
+                        <span class="stock-badge stock-in">In Stock</span>
+                        {% elif part.stock_status == 'low_stock' %}
+                        <span class="stock-badge stock-low">Low Stock</span>
+                        {% else %}
+                        <span class="stock-badge stock-out">Out of Stock</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-ghost" onclick="openEditModal('{{ part.id }}', '{{ part.phone.id }}', '{{ part.part_name|escapejs }}', '{{ part.price }}', '{{ part.installation_cost }}', '{{ part.stock_status }}')"><i class="fas fa-edit"></i></button>
+                        <form method="POST" style="display:inline;" onsubmit="return confirm('Delete this part?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="part_id" value="{{ part.id }}">
+                            <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" style="text-align: center; padding: 2rem; color: rgba(255,255,255,0.5);">No parts found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div id="editModal" class="modal" style="display:none;">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h2 style="color:#fff;">Edit Part</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="part_id" id="edit_part_id">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <div>
+                        <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Part Name</label>
+                        <input type="text" name="part_name" id="edit_part_name" required class="form-input" style="width:100%;">
+                    </div>
+                    <div>
+                        <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Price (TZS)</label>
+                        <input type="number" name="price" id="edit_price" required class="form-input" style="width:100%;">
+                    </div>
+                    <div>
+                        <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Installation Cost</label>
+                        <input type="number" name="installation_cost" id="edit_install_cost" class="form-input" style="width:100%;">
+                    </div>
+                    <div>
+                        <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Stock Status</label>
+                        <select name="stock_status" id="edit_stock_status" class="form-input" style="width:100%;">
+                            <option value="in_stock">In Stock</option>
+                            <option value="low_stock">Low Stock</option>
+                            <option value="out_of_stock">Out of Stock</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top: 1.5rem;">Save Changes</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.glass-table { width: 100%; border-collapse: collapse; }
+.glass-table th, .glass-table td { padding: 0.7rem 1rem; text-align: left; color: rgba(255,255,255,0.8); border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.9rem; }
+.glass-table th { color: rgba(255,255,255,0.5); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+.stock-badge { padding: 0.25rem 0.7rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+.stock-in { background: rgba(67,233,123,0.15); color: #43e97b; }
+.stock-low { background: rgba(254,225,64,0.15); color: #fee140; }
+.stock-out { background: rgba(245,87,108,0.15); color: #f5576c; }
+.modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+.modal-content { max-width: 600px; width: 90%; padding: 2rem; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+.modal-close { background: none; border: none; color: rgba(255,255,255,0.6); font-size: 1.5rem; cursor: pointer; }
+.btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+.btn-danger { background: linear-gradient(135deg, #f5576c, #ff6b6b); }
+.btn-ghost { background: rgba(255,255,255,0.1); color: #fff; }
+</style>
+
+<script>
+function openEditModal(id, phoneId, name, price, installCost, stock) {
+    document.getElementById('edit_part_id').value = id;
+    document.getElementById('edit_part_name').value = name;
+    document.getElementById('edit_price').value = price;
+    document.getElementById('edit_install_cost').value = installCost;
+    document.getElementById('edit_stock_status').value = stock;
+    document.getElementById('editModal').style.display = 'flex';
+}
+function closeModal() { document.getElementById('editModal').style.display = 'none'; }
+</script>
+{% endblock %}

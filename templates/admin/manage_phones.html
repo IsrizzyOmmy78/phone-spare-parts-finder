@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% block title %}Manage Phones - Admin{% endblock %}
+{% block content %}
+<div class="container" style="padding-top: 100px;">
+    <div class="page-header animate-on-scroll">
+        <h1 class="gradient-text">Manage Phones</h1>
+        <p style="color: rgba(255,255,255,0.6);">{{ phones.count }} phones total</p>
+    </div>
+
+    <div class="glass-card animate-on-scroll" style="padding: 2rem; margin-bottom: 2rem;">
+        <h2 style="color: #fff; margin-bottom: 1rem; font-size: 1.2rem;">Add New Phone</h2>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                <div>
+                    <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Brand *</label>
+                    <select name="brand_id" required class="form-input" style="width:100%;">
+                        <option value="">Select Brand</option>
+                        {% for brand in brands %}
+                        <option value="{{ brand.id }}">{{ brand.brand_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Model Name *</label>
+                    <input type="text" name="model_name" required class="form-input" placeholder="e.g. Galaxy S24" style="width:100%;">
+                </div>
+                <div>
+                    <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Release Year</label>
+                    <input type="number" name="release_year" class="form-input" placeholder="2024" style="width:100%;">
+                </div>
+                <div>
+                    <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Display Size</label>
+                    <input type="text" name="display_size" class="form-input" placeholder="6.7 inches" style="width:100%;">
+                </div>
+                <div>
+                    <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Processor</label>
+                    <input type="text" name="processor" class="form-input" placeholder="Snapdragon 8 Gen 3" style="width:100%;">
+                </div>
+                <div>
+                    <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">RAM</label>
+                    <input type="text" name="ram" class="form-input" placeholder="8GB" style="width:100%;">
+                </div>
+                <div>
+                    <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Storage</label>
+                    <input type="text" name="storage" class="form-input" placeholder="256GB" style="width:100%;">
+                </div>
+                <div>
+                    <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Battery</label>
+                    <input type="text" name="battery" class="form-input" placeholder="5000mAh" style="width:100%;">
+                </div>
+                <div>
+                    <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Camera</label>
+                    <input type="text" name="camera" class="form-input" placeholder="50MP + 12MP" style="width:100%;">
+                </div>
+                <div>
+                    <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">OS</label>
+                    <input type="text" name="os" class="form-input" placeholder="Android 14" style="width:100%;">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 1.5rem;"><i class="fas fa-plus"></i> Add Phone</button>
+        </form>
+    </div>
+
+    <div class="glass-card animate-on-scroll" style="overflow-x: auto;">
+        <table class="glass-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Brand</th>
+                    <th>Model</th>
+                    <th>Year</th>
+                    <th>Processor</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for phone in phones %}
+                <tr>
+                    <td>{{ phone.id }}</td>
+                    <td>{{ phone.brand.brand_name }}</td>
+                    <td><strong>{{ phone.model_name }}</strong></td>
+                    <td>{{ phone.release_year|default:"-" }}</td>
+                    <td>{{ phone.processor|default:"-" }}</td>
+                    <td>
+                        <button class="btn btn-sm btn-ghost" onclick="openEditModal('{{ phone.id }}', '{{ phone.brand.id }}', '{{ phone.model_name }}', '{{ phone.release_year }}', '{{ phone.display_size|escapejs }}', '{{ phone.processor|escapejs }}', '{{ phone.ram|escapejs }}', '{{ phone.storage|escapejs }}', '{{ phone.battery|escapejs }}', '{{ phone.camera|escapejs }}', '{{ phone.os|escapejs }}')"><i class="fas fa-edit"></i></button>
+                        <form method="POST" style="display:inline;" onsubmit="return confirm('Delete this phone and all its parts?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="phone_id" value="{{ phone.id }}">
+                            <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" style="text-align: center; padding: 2rem; color: rgba(255,255,255,0.5);">No phones found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div id="editModal" class="modal" style="display:none;">
+        <div class="modal-content glass-card" style="max-width: 700px;">
+            <div class="modal-header">
+                <h2 style="color:#fff;">Edit Phone</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update">
+                <input type="hidden" name="phone_id" id="edit_phone_id">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <div>
+                        <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Brand</label>
+                        <select name="brand_id" id="edit_brand_id" class="form-input" style="width:100%;">
+                            {% for brand in brands %}
+                            <option value="{{ brand.id }}">{{ brand.brand_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Model Name</label>
+                        <input type="text" name="model_name" id="edit_model_name" required class="form-input" style="width:100%;">
+                    </div>
+                    <div>
+                        <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Year</label>
+                        <input type="number" name="release_year" id="edit_release_year" class="form-input" style="width:100%;">
+                    </div>
+                    <div>
+                        <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Display</label>
+                        <input type="text" name="display_size" id="edit_display_size" class="form-input" style="width:100%;">
+                    </div>
+                    <div>
+                        <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Processor</label>
+                        <input type="text" name="processor" id="edit_processor" class="form-input" style="width:100%;">
+                    </div>
+                    <div>
+                        <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">RAM</label>
+                        <input type="text" name="ram" id="edit_ram" class="form-input" style="width:100%;">
+                    </div>
+                    <div>
+                        <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Storage</label>
+                        <input type="text" name="storage" id="edit_storage" class="form-input" style="width:100%;">
+                    </div>
+                    <div>
+                        <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Battery</label>
+                        <input type="text" name="battery" id="edit_battery" class="form-input" style="width:100%;">
+                    </div>
+                    <div>
+                        <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">Camera</label>
+                        <input type="text" name="camera" id="edit_camera" class="form-input" style="width:100%;">
+                    </div>
+                    <div>
+                        <label style="color: rgba(255,255,255,0.6); display: block; margin-bottom: 0.5rem; font-size: 0.85rem;">OS</label>
+                        <input type="text" name="os" id="edit_os" class="form-input" style="width:100%;">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top: 1.5rem;">Save Changes</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.glass-table { width: 100%; border-collapse: collapse; }
+.glass-table th, .glass-table td { padding: 0.8rem 1rem; text-align: left; color: rgba(255,255,255,0.8); border-bottom: 1px solid rgba(255,255,255,0.05); }
+.glass-table th { color: rgba(255,255,255,0.5); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
+.modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 1000; display: flex; align-items: center; justify-content: center; overflow-y: auto; padding: 2rem; }
+.modal-content { max-width: 700px; width: 90%; padding: 2rem; max-height: 90vh; overflow-y: auto; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+.modal-close { background: none; border: none; color: rgba(255,255,255,0.6); font-size: 1.5rem; cursor: pointer; }
+.btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+.btn-danger { background: linear-gradient(135deg, #f5576c, #ff6b6b); }
+.btn-ghost { background: rgba(255,255,255,0.1); color: #fff; }
+</style>
+
+<script>
+function openEditModal(id, brandId, model, year, display, processor, ram, storage, battery, camera, os) {
+    document.getElementById('edit_phone_id').value = id;
+    document.getElementById('edit_brand_id').value = brandId;
+    document.getElementById('edit_model_name').value = model;
+    document.getElementById('edit_release_year').value = year;
+    document.getElementById('edit_display_size').value = display;
+    document.getElementById('edit_processor').value = processor;
+    document.getElementById('edit_ram').value = ram;
+    document.getElementById('edit_storage').value = storage;
+    document.getElementById('edit_battery').value = battery;
+    document.getElementById('edit_camera').value = camera;
+    document.getElementById('edit_os').value = os;
+    document.getElementById('editModal').style.display = 'flex';
+}
+function closeModal() { document.getElementById('editModal').style.display = 'none'; }
+</script>
+{% endblock %}

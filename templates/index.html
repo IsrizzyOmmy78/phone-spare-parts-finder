@@ -1,0 +1,630 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}Home - Phone Spare Parts Finder{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════ HERO SECTION ═══════════════════ -->
+<section class="hero-section">
+    <div class="hero-inner">
+        <h1 class="hero-title animate-fade-in">
+            Find Phone Spare Parts<br><span class="hero-highlight">&amp; Prices</span>
+        </h1>
+        <p class="hero-subtitle animate-slide-up">
+            Find the best prices for smartphone spare parts across all major brands in Tanzania
+        </p>
+        <div class="hero-actions animate-slide-up">
+            <a href="{% url 'search' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-search"></i> Start Searching
+            </a>
+            <a href="#brands" class="btn btn-outline btn-lg">
+                <i class="fas fa-th-large"></i> View Brands
+            </a>
+        </div>
+        <div class="hero-stats animate-fade-in">
+            <div class="stat-item">
+                <span class="stat-number">{{ brands|length }}</span>
+                <span class="stat-label">Brands</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <span class="stat-number">{{ featured_phones|length }}+</span>
+                <span class="stat-label">Phones</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <span class="stat-number">280+</span>
+                <span class="stat-label">Parts</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════ FEATURED PHONES ═══════════════════ -->
+{% if featured_phones %}
+<section class="section featured-section">
+    <div class="section-header animate-on-scroll">
+        <h2 class="section-title">Featured Phones</h2>
+        <p class="section-subtitle">Popular devices with available spare parts</p>
+    </div>
+    <div class="phone-grid">
+        {% for phone in featured_phones %}
+        <a href="{% url 'phone_detail' phone.id %}" class="glass-card phone-card animate-on-scroll">
+            <div class="phone-card-header">
+                <span class="phone-brand-badge">{{ phone.brand.brand_name }}</span>
+                {% if phone.release_year %}
+                <span class="phone-year">{{ phone.release_year }}</span>
+                {% endif %}
+            </div>
+            <h3 class="phone-model">{{ phone.model_name }}</h3>
+            <div class="phone-specs">
+                {% if phone.display_size %}
+                <div class="spec">
+                    <i class="fas fa-mobile-alt"></i>
+                    <span>{{ phone.display_size }}"</span>
+                </div>
+                {% endif %}
+                {% if phone.processor %}
+                <div class="spec">
+                    <i class="fas fa-microchip"></i>
+                    <span>{{ phone.processor }}</span>
+                </div>
+                {% endif %}
+            </div>
+            <div class="phone-card-footer">
+                <span class="view-parts-link">View Parts <i class="fas fa-arrow-right"></i></span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ═══════════════════ BRANDS SECTION ═══════════════════ -->
+<section class="section brands-section" id="brands">
+    <div class="section-header animate-on-scroll">
+        <h2 class="section-title">Popular Brands</h2>
+        <p class="section-subtitle">Browse spare parts by manufacturer</p>
+    </div>
+    <div class="brands-grid">
+        {% for brand in brands %}
+        <a href="{% url 'results' %}?brand={{ brand.id }}" class="glass-card brand-card animate-on-scroll">
+            <div class="brand-icon">
+                <i class="fas fa-mobile-alt"></i>
+            </div>
+            <h3 class="brand-name">{{ brand.brand_name }}</h3>
+            <p class="brand-count">{{ brand_phone_counts|get_item:brand.id }} models</p>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- ═══════════════════ HOW IT WORKS ═══════════════════ -->
+<section class="section how-it-works-section">
+    <div class="section-header animate-on-scroll">
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-subtitle">Find your spare parts in three simple steps</p>
+    </div>
+    <div class="steps-grid">
+        <div class="glass-card step-card animate-on-scroll">
+            <div class="step-icon">
+                <i class="fas fa-search"></i>
+            </div>
+            <div class="step-number">1</div>
+            <h3>Search for your phone</h3>
+            <p>Select your phone brand and model from our extensive database</p>
+        </div>
+        <div class="step-card-connector animate-on-scroll">
+            <i class="fas fa-chevron-right"></i>
+        </div>
+        <div class="glass-card step-card animate-on-scroll">
+            <div class="step-icon">
+                <i class="fas fa-cogs"></i>
+            </div>
+            <div class="step-number">2</div>
+            <h3>Find the part you need</h3>
+            <p>Browse available spare parts including screens, batteries, cameras and more</p>
+        </div>
+        <div class="step-card-connector animate-on-scroll">
+            <i class="fas fa-chevron-right"></i>
+        </div>
+        <div class="glass-card step-card animate-on-scroll">
+            <div class="step-icon">
+                <i class="fas fa-tag"></i>
+            </div>
+            <div class="step-number">3</div>
+            <h3>See prices &amp; availability</h3>
+            <p>Compare prices from trusted sellers and find the best deal in Tanzania</p>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════ CTA SECTION ═══════════════════ -->
+<section class="section cta-section">
+    <div class="glass-card cta-card animate-on-scroll">
+        <h2>Ready to find your spare parts?</h2>
+        <p>Start searching now and compare prices from trusted sellers across Tanzania</p>
+        <a href="{% url 'search' %}" class="btn btn-primary btn-lg">
+            <i class="fas fa-search"></i> Start Searching
+        </a>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Hero Section ── */
+    .hero-section {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: calc(80vh - 70px);
+        text-align: center;
+        padding: 3rem 0;
+    }
+
+    .hero-inner {
+        max-width: 800px;
+    }
+
+    .hero-title {
+        font-size: 3.2rem;
+        font-weight: 900;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+        color: #ffffff;
+        margin-bottom: 1.25rem;
+    }
+
+    .hero-highlight {
+        background: linear-gradient(135deg, #6c63ff, #00d2ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .hero-subtitle {
+        font-size: 1.15rem;
+        color: rgba(255, 255, 255, 0.55);
+        line-height: 1.7;
+        margin-bottom: 2.25rem;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .hero-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        margin-bottom: 3rem;
+        flex-wrap: wrap;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 28px;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        transition: all 0.3s ease;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #6c63ff, #4834d4);
+        color: #ffffff;
+        box-shadow: 0 4px 20px rgba(108, 99, 255, 0.35);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(108, 99, 255, 0.55);
+    }
+
+    .btn-outline {
+        background: transparent;
+        color: rgba(255, 255, 255, 0.75);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .btn-outline:hover {
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.35);
+        background: rgba(255, 255, 255, 0.06);
+        transform: translateY(-3px);
+    }
+
+    .btn-lg {
+        padding: 14px 36px;
+        font-size: 1.05rem;
+        border-radius: 14px;
+    }
+
+    /* ── Hero Stats ── */
+    .hero-stats {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2rem;
+    }
+
+    .stat-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #6c63ff, #00d2ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.4);
+        font-weight: 500;
+        margin-top: 2px;
+    }
+
+    .stat-divider {
+        width: 1px;
+        height: 40px;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* ── Section Common ── */
+    .section {
+        padding: 4rem 0 2rem;
+    }
+
+    .section-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .section-title {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.02em;
+    }
+
+    .section-subtitle {
+        font-size: 1rem;
+        color: rgba(255, 255, 255, 0.45);
+    }
+
+    /* ── Phone Grid ── */
+    .phone-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .phone-card {
+        display: flex;
+        flex-direction: column;
+        padding: 1.5rem;
+        text-decoration: none;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    .phone-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+    }
+
+    .phone-brand-badge {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: rgba(108, 99, 255, 0.2);
+        color: #9d97ff;
+        border: 1px solid rgba(108, 99, 255, 0.25);
+    }
+
+    .phone-year {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.35);
+        font-weight: 500;
+    }
+
+    .phone-model {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 1rem;
+    }
+
+    .phone-specs {
+        display: flex;
+        gap: 1.25rem;
+        margin-bottom: 1.25rem;
+        flex-wrap: wrap;
+    }
+
+    .spec {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.45);
+    }
+
+    .spec i {
+        font-size: 0.75rem;
+        color: #6c63ff;
+    }
+
+    .phone-card-footer {
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .view-parts-link {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #6c63ff;
+        transition: color 0.3s ease;
+    }
+
+    .phone-card:hover .view-parts-link {
+        color: #00d2ff;
+    }
+
+    /* ── Brands Grid ── */
+    .brands-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .brand-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 2rem 1.5rem;
+        text-decoration: none;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    .brand-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, rgba(108, 99, 255, 0.2), rgba(0, 210, 255, 0.15));
+        border: 1px solid rgba(108, 99, 255, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+        font-size: 1.4rem;
+        color: #6c63ff;
+        transition: transform 0.3s ease;
+    }
+
+    .brand-card:hover .brand-icon {
+        transform: scale(1.1);
+    }
+
+    .brand-name {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 0.35rem;
+    }
+
+    .brand-count {
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.4);
+        font-weight: 500;
+    }
+
+    /* ── How It Works ── */
+    .steps-grid {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 0;
+        flex-wrap: wrap;
+    }
+
+    .step-card {
+        flex: 1;
+        min-width: 240px;
+        max-width: 300px;
+        padding: 2rem 1.5rem;
+        text-align: center;
+        position: relative;
+    }
+
+    .step-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, rgba(108, 99, 255, 0.25), rgba(0, 210, 255, 0.15));
+        border: 1px solid rgba(108, 99, 255, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.25rem;
+        font-size: 1.5rem;
+        color: #6c63ff;
+    }
+
+    .step-number {
+        position: absolute;
+        top: 1rem;
+        right: 1.25rem;
+        font-size: 3rem;
+        font-weight: 900;
+        color: rgba(108, 99, 255, 0.08);
+        line-height: 1;
+    }
+
+    .step-card h3 {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 0.5rem;
+    }
+
+    .step-card p {
+        font-size: 0.88rem;
+        color: rgba(255, 255, 255, 0.4);
+        line-height: 1.6;
+    }
+
+    .step-card-connector {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-top: 3rem;
+        color: rgba(255, 255, 255, 0.15);
+        font-size: 1.2rem;
+        min-width: 30px;
+    }
+
+    /* ── CTA Section ── */
+    .cta-card {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: linear-gradient(135deg, rgba(108, 99, 255, 0.12), rgba(0, 210, 255, 0.08));
+        border: 1px solid rgba(108, 99, 255, 0.2);
+    }
+
+    .cta-card h2 {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin-bottom: 0.75rem;
+    }
+
+    .cta-card p {
+        font-size: 1rem;
+        color: rgba(255, 255, 255, 0.5);
+        margin-bottom: 1.75rem;
+        max-width: 500px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* ── Scroll Animations ── */
+    .animate-on-scroll {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .animate-on-scroll.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.2rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1rem;
+        }
+
+        .hero-stats {
+            gap: 1.25rem;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.6rem;
+        }
+
+        .phone-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .brands-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .steps-grid {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .step-card-connector {
+            transform: rotate(90deg);
+            padding: 0.5rem 0;
+        }
+
+        .cta-card {
+            padding: 3rem 1.5rem;
+        }
+
+        .cta-card h2 {
+            font-size: 1.4rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .hero-title {
+            font-size: 1.8rem;
+        }
+
+        .hero-actions {
+            flex-direction: column;
+        }
+
+        .brands-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.animate-on-scroll').forEach(function (el) {
+            observer.observe(el);
+        });
+    });
+</script>
+{% endblock %}

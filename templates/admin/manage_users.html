@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Manage Users - Admin{% endblock %}
+{% block content %}
+<div class="container" style="padding-top: 100px;">
+    <div class="page-header animate-on-scroll">
+        <h1 class="gradient-text">Manage Users</h1>
+        <p style="color: rgba(255,255,255,0.6);">{{ users.count }} users total</p>
+    </div>
+
+    <div class="glass-card animate-on-scroll" style="overflow-x: auto;">
+        <table class="glass-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.id }}</td>
+                    <td><strong>{{ u.full_name }}</strong></td>
+                    <td>{{ u.email }}</td>
+                    <td>
+                        {% if u.role == 'admin' %}
+                        <span class="role-badge role-admin">Admin</span>
+                        {% else %}
+                        <span class="role-badge role-user">User</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ u.date_joined|date:"M d, Y" }}</td>
+                    <td>
+                        {% if u.email != 'admin@phoneparts.com' %}
+                        <form method="POST" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update_role">
+                            <input type="hidden" name="user_id" value="{{ u.id }}">
+                            {% if u.role == 'admin' %}
+                            <input type="hidden" name="role" value="user">
+                            <button type="submit" class="btn btn-sm btn-ghost" title="Make User"><i class="fas fa-user"></i></button>
+                            {% else %}
+                            <input type="hidden" name="role" value="admin">
+                            <button type="submit" class="btn btn-sm btn-ghost" title="Make Admin"><i class="fas fa-user-shield"></i></button>
+                            {% endif %}
+                        </form>
+                        <form method="POST" style="display:inline;" onsubmit="return confirm('Delete this user?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="user_id" value="{{ u.id }}">
+                            <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                        </form>
+                        {% else %}
+                        <span style="color: rgba(255,255,255,0.3); font-size: 0.8rem;">Protected</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" style="text-align: center; padding: 2rem; color: rgba(255,255,255,0.5);">No users found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+.glass-table { width: 100%; border-collapse: collapse; }
+.glass-table th, .glass-table td { padding: 1rem; text-align: left; color: rgba(255,255,255,0.8); border-bottom: 1px solid rgba(255,255,255,0.05); }
+.glass-table th { color: rgba(255,255,255,0.5); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
+.role-badge { padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+.role-admin { background: rgba(102,126,234,0.2); color: #667eea; }
+.role-user { background: rgba(67,233,123,0.15); color: #43e97b; }
+.btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+.btn-danger { background: linear-gradient(135deg, #f5576c, #ff6b6b); }
+.btn-ghost { background: rgba(255,255,255,0.1); color: #fff; }
+</style>
+{% endblock %}

@@ -1,0 +1,302 @@
+{% extends 'base.html' %}
+
+{% block title %}My Dashboard - Phone Spare Parts Finder{% endblock %}
+
+{% block content %}
+<style>
+    .dashboard-header {
+        margin-bottom: 2rem;
+    }
+    .dashboard-header h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 0.25rem;
+    }
+    .dashboard-header h1 i {
+        color: #6c63ff;
+        margin-right: 10px;
+    }
+    .dashboard-header .welcome-text {
+        color: rgba(255,255,255,0.5);
+        font-size: 1rem;
+    }
+    .user-info-card {
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    .user-info-card h3 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .user-info-card h3 i {
+        color: #6c63ff;
+    }
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.25rem;
+    }
+    .info-item label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: rgba(255,255,255,0.4);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 4px;
+    }
+    .info-item .info-value {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #e0e0e0;
+    }
+    .section-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .section-title i {
+        color: #6c63ff;
+    }
+    .section-card {
+        padding: 1.75rem;
+        margin-bottom: 2rem;
+    }
+    .data-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    .data-table thead th {
+        padding: 10px 14px;
+        text-align: left;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: rgba(255,255,255,0.4);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .data-table tbody td {
+        padding: 12px 14px;
+        font-size: 0.9rem;
+        color: rgba(255,255,255,0.75);
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .data-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    .fav-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1rem;
+    }
+    .fav-card {
+        padding: 1.25rem;
+        text-decoration: none;
+        display: block;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .fav-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+    }
+    .fav-card .fav-brand {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #6c63ff;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 4px;
+    }
+    .fav-card .fav-model {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 8px;
+    }
+    .fav-card .fav-link {
+        font-size: 0.82rem;
+        color: rgba(255,255,255,0.4);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: color 0.3s ease;
+    }
+    .fav-card:hover .fav-link {
+        color: #6c63ff;
+    }
+    .empty-state {
+        text-align: center;
+        padding: 2.5rem 1rem;
+        color: rgba(255,255,255,0.3);
+    }
+    .empty-state i {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        display: block;
+        color: rgba(255,255,255,0.15);
+    }
+    .empty-state p {
+        font-size: 0.9rem;
+        margin-bottom: 0.75rem;
+    }
+    .quick-links {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    .quick-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    .quick-link-primary {
+        background: linear-gradient(135deg, #6c63ff, #4834d4);
+        color: #fff;
+        box-shadow: 0 4px 15px rgba(108,99,255,0.3);
+    }
+    .quick-link-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 25px rgba(108,99,255,0.5);
+    }
+    .quick-link-outline {
+        background: rgba(255,255,255,0.06);
+        color: rgba(255,255,255,0.7);
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    .quick-link-outline:hover {
+        color: #fff;
+        border-color: rgba(255,255,255,0.2);
+        background: rgba(255,255,255,0.1);
+    }
+    @media (max-width: 640px) {
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+        .fav-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="dashboard-header animate-slide-up">
+    <h1><i class="fas fa-tachometer-alt"></i> My Dashboard</h1>
+    <p class="welcome-text">Welcome back, {{ user.full_name }}</p>
+</div>
+
+<div class="user-info-card glass-card animate-slide-up">
+    <h3><i class="fas fa-user-circle"></i> Profile Information</h3>
+    <div class="info-grid">
+        <div class="info-item">
+            <label>Name</label>
+            <div class="info-value">{{ user.full_name }}</div>
+        </div>
+        <div class="info-item">
+            <label>Email</label>
+            <div class="info-value">{{ user.email }}</div>
+        </div>
+        <div class="info-item">
+            <label>Role</label>
+            <div class="info-value">
+                {% if user.is_admin %}
+                    <span style="color:#ff5858;">Admin</span>
+                {% else %}
+                    <span style="color:#6c63ff;">User</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="info-item">
+            <label>Member Since</label>
+            <div class="info-value">{{ user.date_joined|date:"M Y" }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="section-card glass-card animate-slide-up">
+    <h3 class="section-title"><i class="fas fa-history"></i> Search History</h3>
+    {% if search_history %}
+        <div style="overflow-x:auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Phone Model</th>
+                        <th>Part Name</th>
+                        <th>Date Searched</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in search_history %}
+                        <tr>
+                            <td>{{ entry.phone_model }}</td>
+                            <td>{% if entry.part_name %}{{ entry.part_name }}{% else %}-{% endif %}</td>
+                            <td>{{ entry.searched_at|date:"M d, Y H:i" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-search"></i>
+            <p>No search history yet.</p>
+            <a href="{% url 'search' %}" class="quick-link quick-link-primary" style="font-size:0.85rem;">
+                <i class="fas fa-search"></i> Start Searching
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<div class="section-card glass-card animate-slide-up">
+    <h3 class="section-title"><i class="fas fa-heart"></i> Favorites</h3>
+    {% if favorites %}
+        <div class="fav-grid">
+            {% for fav in favorites %}
+                <a href="{% url 'phone_detail' fav.phone.id %}" class="fav-card glass-card">
+                    <div class="fav-brand">{{ fav.phone.brand.brand_name }}</div>
+                    <div class="fav-model">{{ fav.phone.model_name }}</div>
+                    <div class="fav-link">
+                        <i class="fas fa-arrow-right"></i> View Parts
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-heart"></i>
+            <p>No favorites yet.</p>
+            <a href="{% url 'search' %}" class="quick-link quick-link-primary" style="font-size:0.85rem;">
+                <i class="fas fa-search"></i> Browse Phones
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<div class="section-card glass-card animate-slide-up">
+    <h3 class="section-title"><i class="fas fa-bolt"></i> Quick Links</h3>
+    <div class="quick-links">
+        <a href="{% url 'search' %}" class="quick-link quick-link-primary">
+            <i class="fas fa-search"></i> Search Parts
+        </a>
+        <a href="{% url 'home' %}" class="quick-link quick-link-outline">
+            <i class="fas fa-th-large"></i> Browse Brands
+        </a>
+    </div>
+</div>
+{% endblock %}

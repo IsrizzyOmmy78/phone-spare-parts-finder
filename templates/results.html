@@ -1,0 +1,404 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Search Results - Phone Spare Parts Finder{% endblock %}
+
+{% block content %}
+<style>
+    .results-header {
+        padding: var(--space-2xl) 0 var(--space-lg);
+    }
+    .results-header h1 {
+        font-size: var(--fs-3xl);
+        font-weight: 800;
+        margin-bottom: var(--space-sm);
+    }
+    .results-header h1 .gradient-text {
+        background: var(--gradient-text);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    .results-header p {
+        color: var(--text-muted);
+        font-size: var(--fs-base);
+    }
+    .results-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: var(--space-md);
+        margin-bottom: var(--space-xl);
+    }
+    .results-count {
+        font-size: var(--fs-sm);
+        color: var(--text-muted);
+    }
+    .results-count strong {
+        color: var(--text-primary);
+    }
+    .results-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-sm);
+        margin-bottom: var(--space-2xl);
+    }
+    .filter-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--radius-full);
+        color: var(--text-secondary);
+        font-size: var(--fs-xs);
+        font-weight: 600;
+        text-decoration: none;
+        transition: all var(--transition-spring);
+    }
+    .filter-pill:hover {
+        background: rgba(108, 99, 255, 0.15);
+        border-color: rgba(108, 99, 255, 0.4);
+        color: var(--color-primary-light);
+        transform: translateY(-1px);
+    }
+    .filter-pill.active {
+        background: rgba(108, 99, 255, 0.2);
+        border-color: rgba(108, 99, 255, 0.5);
+        color: var(--color-primary-light);
+    }
+    .phone-result-card {
+        margin-bottom: var(--space-xl);
+    }
+    .phone-result-card .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: var(--space-md);
+        margin-bottom: var(--space-lg);
+    }
+    .phone-result-card .phone-info {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xs);
+    }
+    .phone-result-card .phone-model {
+        font-size: var(--fs-xl);
+        font-weight: 700;
+    }
+    .phone-result-card .phone-meta {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+        font-size: var(--fs-sm);
+        color: var(--text-muted);
+    }
+    .phone-result-card .phone-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .parts-scroll-table {
+        overflow-x: auto;
+    }
+    .parts-scroll-table .table {
+        min-width: 700px;
+    }
+    .parts-scroll-table .table th {
+        background: rgba(255, 255, 255, 0.04);
+        font-size: var(--fs-xs);
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--glass-border);
+    }
+    .parts-scroll-table .table td {
+        padding: 12px 16px;
+        font-size: var(--fs-sm);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        vertical-align: middle;
+    }
+    .parts-scroll-table .table tbody tr {
+        transition: background 0.15s ease;
+    }
+    .parts-scroll-table .table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.03);
+    }
+    .parts-scroll-table .table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    .price-cell {
+        font-weight: 700;
+        color: var(--color-primary-light);
+        white-space: nowrap;
+    }
+    .total-cell {
+        font-weight: 800;
+        color: var(--color-success);
+        white-space: nowrap;
+        background: rgba(0, 230, 118, 0.05);
+        border-radius: var(--radius-sm);
+        padding: 4px 8px;
+        display: inline-block;
+    }
+    .stock-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        border-radius: var(--radius-full);
+        font-size: var(--fs-xs);
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .stock-in {
+        background: rgba(0, 230, 118, 0.15);
+        color: var(--color-success);
+        border: 1px solid rgba(0, 230, 118, 0.3);
+    }
+    .stock-low {
+        background: rgba(255, 196, 0, 0.15);
+        color: var(--color-warning);
+        border: 1px solid rgba(255, 196, 0, 0.3);
+    }
+    .stock-out {
+        background: rgba(255, 82, 82, 0.15);
+        color: var(--color-danger);
+        border: 1px solid rgba(255, 82, 82, 0.3);
+    }
+    .empty-results {
+        text-align: center;
+        padding: var(--space-4xl) var(--space-xl);
+    }
+    .empty-results-icon {
+        font-size: 4rem;
+        margin-bottom: var(--space-xl);
+        opacity: 0.4;
+    }
+    .empty-results h2 {
+        font-size: var(--fs-2xl);
+        font-weight: 700;
+        margin-bottom: var(--space-md);
+    }
+    .empty-results p {
+        color: var(--text-muted);
+        font-size: var(--fs-base);
+        max-width: 420px;
+        margin: 0 auto var(--space-xl);
+    }
+    .empty-results .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .new-search-bar {
+        margin-bottom: var(--space-2xl);
+    }
+    .new-search-bar form {
+        position: relative;
+        max-width: 600px;
+    }
+    .new-search-bar .search-bar {
+        width: 100%;
+        padding: 16px 24px 16px 52px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-full);
+        color: var(--text-primary);
+        font-family: var(--font-primary);
+        font-size: var(--fs-base);
+        outline: none;
+        transition: all var(--transition-base);
+    }
+    .new-search-bar .search-bar:focus {
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 4px rgba(108, 99, 255, 0.15);
+    }
+    .new-search-bar .search-bar::placeholder {
+        color: var(--text-muted);
+    }
+    .new-search-bar .search-icon {
+        position: absolute;
+        left: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        pointer-events: none;
+    }
+</style>
+
+<div class="results-header animate-fade-in-up">
+    <a href="/search/" style="display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: var(--fs-sm); text-decoration: none; margin-bottom: var(--space-md); transition: color 0.3s ease;">
+        <i class="fas fa-arrow-left"></i> Back to Search
+    </a>
+    {% if query %}
+        <h1>Results for "<span class="gradient-text">{{ query }}</span>"</h1>
+    {% elif brand_id %}
+        <h1>Phones by <span class="gradient-text">Brand</span></h1>
+    {% else %}
+        <h1>All <span class="gradient-text">Phones</span></h1>
+    {% endif %}
+</div>
+
+<div class="new-search-bar animate-fade-in-up stagger-1">
+    <form action="/results/" method="GET">
+        <input type="text" name="q" class="search-bar" placeholder="Search another phone..." value="{{ query|default:'' }}">
+        <i class="fas fa-search search-icon"></i>
+    </form>
+</div>
+
+<div class="results-filters animate-fade-in-up stagger-2">
+    <a href="/results/{% if query %}?q={{ query }}{% endif %}"
+       class="filter-pill {% if not brand_id %}active{% endif %}">
+        <i class="fas fa-layer-group"></i> All
+    </a>
+    {% for brand in brands %}
+        <a href="/results/?brand={{ brand.id }}{% if query %}&q={{ query }}{% endif %}"
+           class="filter-pill {% if brand_id|stringformat:'s' == brand.id|stringformat:'s' %}active{% endif %}"
+           data-brand-id="{{ brand.id }}">
+            {{ brand.brand_name }}
+        </a>
+    {% endfor %}
+</div>
+
+{% if results %}
+    <div class="results-meta animate-fade-in-up stagger-3">
+        <span class="results-count">
+            Showing <strong>{{ results|length }}</strong> phone{{ results|length|pluralize }}
+        </span>
+    </div>
+
+    {% for result in results %}
+        <div class="glass-card-static phone-result-card animate-on-scroll" style="padding: var(--space-xl);">
+            <div class="card-header">
+                <div class="phone-info">
+                    <div class="phone-model">{{ result.phone.brand.brand_name }} {{ result.phone.model_name }}</div>
+                    <div class="phone-meta">
+                        {% if result.phone.brand %}
+                            <span><i class="fas fa-building"></i> {{ result.phone.brand.brand_name }}</span>
+                        {% endif %}
+                        {% if result.phone.release_year %}
+                            <span><i class="fas fa-calendar-alt"></i> {{ result.phone.release_year }}</span>
+                        {% endif %}
+                    </div>
+                    {% if result.phone.display_size %}
+                        <div class="phone-meta" style="margin-top: 4px;">
+                            <span><i class="fas fa-tv"></i> {{ result.phone.display_size }}</span>
+                            {% if result.phone.ram %}
+                                <span><i class="fas fa-memory"></i> {{ result.phone.ram }} RAM</span>
+                            {% endif %}
+                            {% if result.phone.storage %}
+                                <span><i class="fas fa-hdd"></i> {{ result.phone.storage }}</span>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+                <a href="/phone/{{ result.phone.id }}/" class="btn btn-primary btn-sm">
+                    <i class="fas fa-eye"></i> View Details
+                </a>
+            </div>
+
+            {% if result.parts %}
+                <div class="parts-scroll-table">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Part Name</th>
+                                <th>Price (TZS)</th>
+                                <th>Installation</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for part in result.parts %}
+                                <tr class="part-row" data-href="{% url 'part_detail' part.id %}" style="cursor: pointer; transition: background 0.3s ease;">
+                                    <td style="font-weight: 600;">
+                                        <a href="{% url 'part_detail' part.id %}" style="color: inherit; text-decoration: none;">{{ part.part_name }}</a>
+                                    </td>
+                                    <td class="price-cell">TZS {{ part.price|intcomma }}</td>
+                                    <td>TZS {{ part.installation_cost|intcomma }}</td>
+                                    <td>
+                                        <span class="total-cell">
+                                            TZS {{ part.total_cost|intcomma }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if part.stock_status == 'in_stock' %}
+                                            <span class="stock-badge stock-in">
+                                                <i class="fas fa-check-circle"></i> In Stock
+                                            </span>
+                                        {% elif part.stock_status == 'low_stock' %}
+                                            <span class="stock-badge stock-low">
+                                                <i class="fas fa-exclamation-triangle"></i> Low Stock
+                                            </span>
+                                        {% else %}
+                                            <span class="stock-badge stock-out">
+                                                <i class="fas fa-times-circle"></i> Out of Stock
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p style="color: var(--text-muted); font-size: var(--fs-sm); text-align: center; padding: var(--space-lg) 0; margin: 0;">
+                    <i class="fas fa-info-circle"></i> No parts listed for this phone yet.
+                </p>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+{% else %}
+    <div class="empty-results animate-fade-in-up">
+        <div class="empty-results-icon">
+            <i class="fas fa-search"></i>
+        </div>
+        <h2>No results found</h2>
+        <p>
+            {% if query %}
+                We couldn't find any phones matching "{{ query }}". Try a different search term or browse by brand.
+            {% else %}
+                No phones found. Try adjusting your filters or search for a specific model.
+            {% endif %}
+        </p>
+        <a href="/search/" class="btn btn-primary">
+            <i class="fas fa-search"></i> New Search
+        </a>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('animate-fade-in-up');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.animate-on-scroll').forEach(function(el) {
+        el.style.opacity = '0';
+        observer.observe(el);
+    });
+
+    document.querySelectorAll('.part-row').forEach(function(row) {
+        row.addEventListener('click', function(e) {
+            if (e.target.closest('a')) return;
+            window.location.href = row.dataset.href;
+        });
+    });
+})();
+</script>
+{% endblock %}

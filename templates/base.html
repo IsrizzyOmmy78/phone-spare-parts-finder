@@ -1,0 +1,1023 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>{% block title %}Phone  Parts Finder{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0a1a 0%, #12122a 50%, #1a1a2e 100%);
+            background-attachment: fixed;
+            color: #e0e0e0;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ── Animated Background Orbs ── */
+        .bg-orbs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.35;
+            animation-timing-function: ease-in-out;
+            animation-iteration-count: infinite;
+            animation-direction: alternate;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, #6c63ff, #4a42d4);
+            top: -10%;
+            left: -5%;
+            animation: floatOrb1 18s ease-in-out infinite alternate;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, #8b83ff, #6c63ff);
+            top: 40%;
+            right: -8%;
+            animation: floatOrb2 22s ease-in-out infinite alternate;
+        }
+
+        .orb-3 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, #6c63ff, #5a52d5);
+            bottom: -5%;
+            left: 30%;
+            animation: floatOrb3 20s ease-in-out infinite alternate;
+        }
+
+        .orb-4 {
+            width: 280px;
+            height: 280px;
+            background: radial-gradient(circle, #7b73ff, #6c63ff);
+            top: 20%;
+            left: 50%;
+            animation: floatOrb4 16s ease-in-out infinite alternate;
+        }
+
+        .orb-5 {
+            width: 220px;
+            height: 220px;
+            background: radial-gradient(circle, #6c63ff, #8b83ff);
+            top: 70%;
+            left: 10%;
+            animation: floatOrb5 24s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatOrb1 {
+            0%   { transform: translate(0, 0) scale(1); }
+            33%  { transform: translate(120px, 80px) scale(1.15); }
+            66%  { transform: translate(-60px, 160px) scale(0.95); }
+            100% { transform: translate(80px, 40px) scale(1.05); }
+        }
+
+        @keyframes floatOrb2 {
+            0%   { transform: translate(0, 0) scale(1); }
+            33%  { transform: translate(-100px, -60px) scale(1.1); }
+            66%  { transform: translate(70px, -120px) scale(0.9); }
+            100% { transform: translate(-40px, 50px) scale(1.05); }
+        }
+
+        @keyframes floatOrb3 {
+            0%   { transform: translate(0, 0) scale(1); }
+            33%  { transform: translate(90px, -70px) scale(1.12); }
+            66%  { transform: translate(-50px, -140px) scale(0.88); }
+            100% { transform: translate(60px, -30px) scale(1.08); }
+        }
+
+        @keyframes floatOrb4 {
+            0%   { transform: translate(0, 0) scale(1); }
+            33%  { transform: translate(-80px, 90px) scale(1.08); }
+            66%  { transform: translate(60px, -60px) scale(0.92); }
+            100% { transform: translate(-30px, 50px) scale(1.04); }
+        }
+
+        @keyframes floatOrb5 {
+            0%   { transform: translate(0, 0) scale(1); }
+            33%  { transform: translate(70px, -80px) scale(1.1); }
+            66%  { transform: translate(-90px, 40px) scale(0.9); }
+            100% { transform: translate(50px, -50px) scale(1.06); }
+        }
+
+        /* ── Glass Utility ── */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: visible;
+            word-wrap: break-word;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            box-shadow:
+                0 16px 48px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        /* ── CSS Animations ── */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50%      { transform: scale(1.05); opacity: 0.8; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-10px); }
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(108, 99, 255, 0.3), 0 0 20px rgba(108, 99, 255, 0.1); }
+            50%      { box-shadow: 0 0 15px rgba(108, 99, 255, 0.5), 0 0 40px rgba(108, 99, 255, 0.2); }
+        }
+
+        @keyframes shimmer {
+            0%   { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .animate-fade-in  { animation: fadeIn 0.6s ease forwards; }
+        .animate-slide-up { animation: slideUp 0.6s ease forwards; }
+        .animate-pulse    { animation: pulse 2s ease-in-out infinite; }
+        .animate-float    { animation: float 3s ease-in-out infinite; }
+        .animate-glow     { animation: glow 3s ease-in-out infinite; }
+
+        /* ── Navbar ── */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: rgba(10, 10, 26, 0.6);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 0 2rem;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            background: rgba(10, 10, 26, 0.85);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.02em;
+        }
+
+        .navbar-brand i {
+            font-size: 1.5rem;
+            color: #6c63ff;
+            animation: pulse 2.5s ease-in-out infinite;
+        }
+
+        .navbar-brand span {
+            background: linear-gradient(135deg, #6c63ff, #00d2ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.65);
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .nav-links a.active {
+            color: #ffffff;
+            background: rgba(108, 99, 255, 0.2);
+            border: 1px solid rgba(108, 99, 255, 0.3);
+        }
+
+        .nav-links a i {
+            font-size: 0.85rem;
+        }
+
+        .nav-divider {
+            width: 1px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 0 6px;
+        }
+
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 20px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn-primary {
+            background: linear-gradient(135deg, #6c63ff, #4834d4);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
+        }
+
+        .nav-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(108, 99, 255, 0.5);
+        }
+
+        .nav-btn-outline {
+            background: transparent;
+            color: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-btn-outline:hover {
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-btn-danger {
+            background: rgba(255, 88, 88, 0.15);
+            color: #ff5858;
+            border: 1px solid rgba(255, 88, 88, 0.2);
+        }
+
+        .nav-btn-danger:hover {
+            background: rgba(255, 88, 88, 0.25);
+            border-color: rgba(255, 88, 88, 0.4);
+        }
+
+        .nav-admin-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            background: linear-gradient(135deg, #fc5c7d, #ff5858);
+            border-radius: 8px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+        }
+
+        .nav-user-info .user-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6c63ff, #00d2ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .nav-user-info .user-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #e0e0e0;
+        }
+
+        /* ── Hamburger ── */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            background: transparent;
+            border: none;
+            transition: background 0.3s ease;
+        }
+
+        .hamburger:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .hamburger span {
+            display: block;
+            width: 24px;
+            height: 2.5px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+            transform-origin: center;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+            transform: scaleX(0);
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(6px, -6px);
+        }
+
+        /* ── Mobile Nav ── */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            top: 70px;
+            left: 0;
+            width: 100%;
+            background: rgba(10, 10, 26, 0.95);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 20px;
+            z-index: 999;
+            transform: translateY(-10px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .mobile-nav.open {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .mobile-nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .mobile-nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.7);
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-nav-links a:hover,
+        .mobile-nav-links a.active {
+            color: #ffffff;
+            background: rgba(108, 99, 255, 0.15);
+        }
+
+        .mobile-nav-links a i {
+            width: 24px;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .mobile-nav-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.06);
+            margin: 8px 0;
+        }
+
+        .mobile-nav-section-title {
+            padding: 8px 16px 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .mobile-nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 4px;
+        }
+
+        .mobile-nav-btn i {
+            width: 24px;
+            text-align: center;
+        }
+
+        .mobile-nav-btn-primary {
+            background: linear-gradient(135deg, #6c63ff, #4834d4);
+            color: #ffffff;
+        }
+
+        .mobile-nav-btn-outline {
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .mobile-nav-btn-danger {
+            border: 1px solid rgba(255, 88, 88, 0.25);
+            color: #ff5858;
+            background: rgba(255, 88, 88, 0.08);
+        }
+
+        .mobile-nav-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .mobile-nav-user .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6c63ff, #00d2ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .mobile-nav-user .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mobile-nav-user .user-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #e0e0e0;
+        }
+
+        .mobile-nav-user .user-role {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* ── Main Content ── */
+        .main-content {
+            position: relative;
+            z-index: 1;
+            min-height: calc(100vh - 70px - 200px);
+            padding-top: 70px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* ── Footer ── */
+        .footer {
+            position: relative;
+            z-index: 1;
+            background: rgba(10, 10, 26, 0.7);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 3rem 2rem 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 2.5rem;
+        }
+
+        .footer-brand h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-brand h3 i {
+            color: #6c63ff;
+        }
+
+        .footer-brand h3 span {
+            background: linear-gradient(135deg, #6c63ff, #00d2ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .footer-brand p {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.45);
+            line-height: 1.7;
+            max-width: 300px;
+        }
+
+        .footer-socials {
+            display: flex;
+            gap: 10px;
+            margin-top: 1.25rem;
+        }
+
+        .footer-socials a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .footer-socials a:hover {
+            color: #6c63ff;
+            background: rgba(108, 99, 255, 0.15);
+            border-color: rgba(108, 99, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .footer-column h4 {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 1rem;
+        }
+
+        .footer-column ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .footer-column ul a {
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.88rem;
+            transition: color 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .footer-column ul a:hover {
+            color: #6c63ff;
+        }
+
+        .footer-column ul a i {
+            font-size: 0.75rem;
+            width: 16px;
+        }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 2rem auto 0;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .footer-bottom a {
+            color: #6c63ff;
+            text-decoration: none;
+        }
+
+        .footer-bottom a:hover {
+            text-decoration: underline;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 1024px) {
+            .footer-content {
+                grid-template-columns: 1fr 1fr;
+                gap: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .mobile-nav {
+                display: block;
+                max-height: calc(100vh - 70px);
+                overflow-y: auto;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+            }
+
+            .container {
+                padding: 1.25rem 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar {
+                padding: 0 1rem;
+            }
+
+            .navbar-brand {
+                font-size: 1.05rem;
+            }
+
+            .footer {
+                padding: 2rem 1rem 1rem;
+            }
+        }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(10, 10, 26, 0.5);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(108, 99, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(108, 99, 255, 0.5);
+        }
+    </style>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- ── Animated Background ── -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+        <div class="orb orb-5"></div>
+    </div>
+
+    <!-- ── Navbar ── -->
+    <nav class="navbar" id="navbar">
+        <a href="/" class="navbar-brand">
+            <i class="fas fa-mobile-alt"></i>
+            <span>Phone Parts Finder</span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="/"><i class="fas fa-compass"></i> Explore</a></li>
+            <li><a href="/home/"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="/search/"><i class="fas fa-search"></i> Search</a></li>
+            <li><a href="/about/"><i class="fas fa-info-circle"></i> About</a></li>
+            <li><a href="/contact/"><i class="fas fa-envelope"></i> Contact</a></li>
+
+            {% if user %}
+                <li class="nav-divider"></li>
+                <li><a href="/dashboard/"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+
+                {% if user.is_admin %}
+                    <li><a href="/admin/"><span class="nav-admin-badge"><i class="fas fa-shield-alt"></i> Admin</span></a></li>
+                {% endif %}
+
+                <li class="nav-divider"></li>
+
+                <li>
+                    <div class="nav-user-info">
+                        <div class="user-avatar">
+                            {% if user.full_name %}
+                                {{ user.full_name|first|upper }}
+                            {% else %}
+                                U
+                            {% endif %}
+                        </div>
+                        <span class="user-name">{{ user.full_name }}</span>
+                    </div>
+                </li>
+
+                <li><a href="/logout/" class="nav-btn nav-btn-danger"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            {% else %}
+                <li class="nav-divider"></li>
+                <li><a href="/login/" class="nav-btn nav-btn-outline"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+                <li><a href="/register/" class="nav-btn nav-btn-primary"><i class="fas fa-user-plus"></i> Register</a></li>
+            {% endif %}
+        </ul>
+
+        <button class="hamburger" id="hamburger" aria-label="Toggle navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </nav>
+
+    <!-- ── Mobile Nav ── -->
+    <div class="mobile-nav" id="mobileNav">
+        {% if user %}
+            <div class="mobile-nav-user">
+                <div class="user-avatar">
+                    {% if user.full_name %}
+                        {{ user.full_name|first|upper }}
+                    {% else %}
+                        U
+                    {% endif %}
+                </div>
+                <div class="user-details">
+                    <span class="user-name">{{ user.full_name }}</span>
+                    {% if user.is_admin %}
+                        <span class="user-role"><i class="fas fa-shield-alt"></i> Administrator</span>
+                    {% else %}
+                        <span class="user-role">Member</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="mobile-nav-divider"></div>
+        {% endif %}
+
+        <ul class="mobile-nav-links">
+            <li><a href="/"><i class="fas fa-compass"></i> Explore</a></li>
+            <li><a href="/home/"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="/search/"><i class="fas fa-search"></i> Search</a></li>
+            <li><a href="/about/"><i class="fas fa-info-circle"></i> About</a></li>
+            <li><a href="/contact/"><i class="fas fa-envelope"></i> Contact</a></li>
+
+            {% if user %}
+                <div class="mobile-nav-divider"></div>
+                <div class="mobile-nav-section-title">Account</div>
+                <li><a href="/dashboard/"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                {% if user.is_admin %}
+                    <li><a href="/admin/"><i class="fas fa-shield-alt"></i> Admin Panel</a></li>
+                {% endif %}
+            {% endif %}
+        </ul>
+
+        {% if user %}
+            <div class="mobile-nav-divider"></div>
+            <a href="/logout/" class="mobile-nav-btn mobile-nav-btn-danger">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        {% else %}
+            <div class="mobile-nav-divider"></div>
+            <a href="/login/" class="mobile-nav-btn mobile-nav-btn-primary">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+            <a href="/register/" class="mobile-nav-btn mobile-nav-btn-outline" style="margin-top: 8px;">
+                <i class="fas fa-user-plus"></i> Register
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- ── Main Content ── -->
+    <main class="main-content">
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- ── Footer ── -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <h3><i class="fas fa-mobile-alt"></i> <span>Phone Spare Parts Finder</span></h3>
+                <p>Find the best deals on genuine and aftermarket phone spare parts. Compare prices across trusted sellers instantly.</p>
+                <div class="footer-socials">
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-column">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="/"><i class="fas fa-chevron-right"></i> Home</a></li>
+                    <li><a href="/search/"><i class="fas fa-chevron-right"></i> Search Parts</a></li>
+                    <li><a href="/about/"><i class="fas fa-chevron-right"></i> About Us</a></li>
+                    <li><a href="/contact/"><i class="fas fa-chevron-right"></i> Contact</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h4>Categories</h4>
+                <ul>
+                    <li><a href="/search/?cat=batteries"><i class="fas fa-chevron-right"></i> Batteries</a></li>
+                    <li><a href="/search/?cat=screens"><i class="fas fa-chevron-right"></i> Screens</a></li>
+                    <li><a href="/search/?cat=cameras"><i class="fas fa-chevron-right"></i> Cameras</a></li>
+                    <li><a href="/search/?cat=chargers"><i class="fas fa-chevron-right"></i> Chargers</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h4>Account</h4>
+                <ul>
+                    {% if user %}
+                        <li><a href="/dashboard/"><i class="fas fa-chevron-right"></i> Dashboard</a></li>
+                        <li><a href="/logout/"><i class="fas fa-chevron-right"></i> Logout</a></li>
+                    {% else %}
+                        <li><a href="/login/"><i class="fas fa-chevron-right"></i> Login</a></li>
+                        <li><a href="/register/"><i class="fas fa-chevron-right"></i> Register</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>&copy; 2026 Phone Spare Parts Finder. All rights reserved.</span>
+            <span>Built with <i class="fas fa-heart" style="color: #ff5858;"></i> using Django</span>
+        </div>
+    </footer>
+
+    <!-- ── Scripts ── -->
+    <script src="{% static 'js/app.js' %}"></script>
+    <script>
+        (function () {
+            var navbar = document.getElementById('navbar');
+            var hamburger = document.getElementById('hamburger');
+            var mobileNav = document.getElementById('mobileNav');
+
+            window.addEventListener('scroll', function () {
+                if (window.scrollY > 20) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            });
+
+            hamburger.addEventListener('click', function () {
+                hamburger.classList.toggle('active');
+                mobileNav.classList.toggle('open');
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!navbar.contains(e.target) && !mobileNav.contains(e.target)) {
+                    hamburger.classList.remove('active');
+                    mobileNav.classList.remove('open');
+                }
+            });
+
+            var mobileLinks = mobileNav.querySelectorAll('a');
+            mobileLinks.forEach(function (link) {
+                link.addEventListener('click', function () {
+                    hamburger.classList.remove('active');
+                    mobileNav.classList.remove('open');
+                });
+            });
+
+            var currentPath = window.location.pathname;
+            var allLinks = document.querySelectorAll('.nav-links a, .mobile-nav-links a');
+            allLinks.forEach(function (link) {
+                var href = link.getAttribute('href');
+                if (href && href === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+        })();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

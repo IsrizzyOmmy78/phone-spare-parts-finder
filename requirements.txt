@@ -1,0 +1,7 @@
+django>=4.2,<5.0
+python-dotenv
+Pillow
+gunicorn
+whitenoise
+dj-database-url
+psycopg2-binary

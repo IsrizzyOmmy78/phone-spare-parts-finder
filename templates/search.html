@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Spare Parts - Phone Spare Parts Finder{% endblock %}
+
+{% block content %}
+<style>
+    .search-hero {
+        text-align: center;
+        padding: var(--space-3xl) 0 var(--space-2xl);
+    }
+    .search-hero h1 {
+        font-size: var(--fs-4xl);
+        font-weight: 800;
+        margin-bottom: var(--space-md);
+    }
+    .search-hero h1 .gradient-text {
+        background: var(--gradient-text);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    .search-hero p {
+        color: var(--text-muted);
+        font-size: var(--fs-lg);
+        margin-bottom: var(--space-2xl);
+    }
+    .search-wrapper {
+        position: relative;
+        max-width: 700px;
+        margin: 0 auto var(--space-3xl);
+    }
+    .search-wrapper .search-bar {
+        width: 100%;
+        padding: 22px 28px 22px 60px;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: var(--radius-full);
+        color: var(--text-primary);
+        font-family: var(--font-primary);
+        font-size: var(--fs-lg);
+        outline: none;
+        transition: all var(--transition-base);
+    }
+    .search-wrapper .search-bar:focus {
+        border-color: var(--color-primary);
+        background: rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 0 4px rgba(108, 99, 255, 0.15),
+                    0 16px 48px rgba(0, 0, 0, 0.2);
+    }
+    .search-wrapper .search-bar::placeholder {
+        color: var(--text-muted);
+    }
+    .search-wrapper .search-icon {
+        position: absolute;
+        left: 24px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: var(--fs-xl);
+        color: var(--text-muted);
+        pointer-events: none;
+        transition: color var(--transition-base);
+    }
+    .search-wrapper .search-bar:focus ~ .search-icon {
+        color: var(--color-primary);
+    }
+    .search-suggestions {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        right: 0;
+        background: rgba(20, 20, 40, 0.95);
+        backdrop-filter: blur(40px);
+        -webkit-backdrop-filter: blur(40px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+        max-height: 360px;
+        overflow-y: auto;
+        z-index: var(--z-dropdown);
+        display: none;
+    }
+    .search-suggestions.active {
+        display: block;
+        animation: scaleIn 0.2s ease;
+    }
+    .suggestion-item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+        padding: 14px 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        cursor: pointer;
+        transition: background 0.15s ease;
+        text-decoration: none;
+        color: var(--text-primary);
+    }
+    .suggestion-item:hover {
+        background: rgba(255, 255, 255, 0.06);
+    }
+    .suggestion-item:last-child {
+        border-bottom: none;
+    }
+    .suggestion-item .suggestion-icon {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(108, 99, 255, 0.15);
+        border-radius: var(--radius-sm);
+        color: var(--color-primary-light);
+        font-size: var(--fs-sm);
+        flex-shrink: 0;
+    }
+    .suggestion-item .suggestion-text {
+        flex: 1;
+        min-width: 0;
+    }
+    .suggestion-item .suggestion-name {
+        font-size: var(--fs-sm);
+        font-weight: 600;
+    }
+    .suggestion-item .suggestion-brand {
+        font-size: var(--fs-xs);
+        color: var(--text-muted);
+    }
+    .section-divider {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+        margin: var(--space-xl) 0;
+        color: var(--text-muted);
+        font-size: var(--fs-sm);
+    }
+    .section-divider::before,
+    .section-divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--glass-border);
+    }
+    .brand-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-sm);
+        justify-content: center;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    .brand-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--radius-full);
+        color: var(--text-secondary);
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        text-decoration: none;
+        transition: all var(--transition-spring);
+        cursor: pointer;
+    }
+    .brand-pill:hover {
+        background: rgba(108, 99, 255, 0.15);
+        border-color: rgba(108, 99, 255, 0.4);
+        color: var(--color-primary-light);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(108, 99, 255, 0.2);
+    }
+    .brand-pill i {
+        font-size: 0.85rem;
+    }
+    .quick-links-section {
+        text-align: center;
+        padding: var(--space-2xl) 0;
+    }
+    .quick-links-section h3 {
+        font-size: var(--fs-xl);
+        font-weight: 700;
+        margin-bottom: var(--space-sm);
+    }
+    .quick-links-section p {
+        color: var(--text-muted);
+        font-size: var(--fs-sm);
+    }
+</style>
+
+<section class="search-hero animate-fade-in-up">
+    <div class="hero-badge">
+        <i class="fas fa-search"></i>
+        <span>Spare Parts Finder</span>
+    </div>
+    <h1>Search Phone <span class="gradient-text">Spare Parts</span></h1>
+    <p>Find the best deals on genuine and aftermarket parts for any phone model</p>
+
+    <form action="/results/" method="GET" class="search-wrapper">
+        <input
+            type="text"
+            name="q"
+            id="searchInput"
+            class="search-input search-bar"
+            placeholder="Search by phone model or brand..."
+            autocomplete="off"
+        >
+        <i class="fas fa-search search-icon"></i>
+        <div id="searchSuggestions" class="search-suggestions"></div>
+    </form>
+</section>
+
+<div class="quick-links-section animate-fade-in-up stagger-2">
+    <div class="section-divider">
+        <span><i class="fas fa-mobile-alt"></i> Or browse by brand</span>
+    </div>
+
+    <div class="brand-pills">
+        {% for brand in brands %}
+            <a href="/results/?brand={{ brand.id }}"
+               class="brand-pill"
+               data-brand-id="{{ brand.id }}">
+                <i class="fas fa-tag"></i>
+                {{ brand.brand_name }}
+            </a>
+        {% empty %}
+            <p style="color: var(--text-muted);">No brands available yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const searchInput = document.getElementById('searchInput');
+    const suggestions = document.getElementById('searchSuggestions');
+    let debounceTimer;
+
+    searchInput.addEventListener('input', function() {
+        clearTimeout(debounceTimer);
+        const query = this.value.trim();
+        if (query.length < 2) {
+            suggestions.classList.remove('active');
+            suggestions.innerHTML = '';
+            return;
+        }
+        debounceTimer = setTimeout(function() {
+            fetch('/api/suggestions/?q=' + encodeURIComponent(query))
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.suggestions && data.suggestions.length > 0) {
+                        let html = '';
+                        data.suggestions.forEach(function(item) {
+                            html += '<a href="/phone/' + item.id + '/" class="suggestion-item">' +
+                                '<div class="suggestion-icon"><i class="fas fa-mobile-alt"></i></div>' +
+                                '<div class="suggestion-text">' +
+                                    '<div class="suggestion-name">' + item.text + '</div>' +
+                                    '<div class="suggestion-brand">' + item.brand + '</div>' +
+                                '</div>' +
+                            '</a>';
+                        });
+                        suggestions.innerHTML = html;
+                        suggestions.classList.add('active');
+                    } else {
+                        suggestions.classList.remove('active');
+                    }
+                })
+                .catch(function() {
+                    suggestions.classList.remove('active');
+                });
+        }, 300);
+    });
+
+    searchInput.addEventListener('focus', function() {
+        if (suggestions.innerHTML.trim()) {
+            suggestions.classList.add('active');
+        }
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.search-wrapper')) {
+            suggestions.classList.remove('active');
+        }
+    });
+})();
+</script>
+{% endblock %}
