@@ -1,7 +1,7 @@
 import os
 from django.core.management.base import BaseCommand
 from django.contrib.auth import get_user_model
-from core.models import Brand, Phone, SparePart
+from core.models import Brand, Phone, Seller, SparePart
 
 User = get_user_model()
 
@@ -12,18 +12,22 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         self.stdout.write('Seeding database...')
 
-        # Create admin user
-        if not User.objects.filter(email='admin@phoneparts.com').exists():
+        admin_email = os.environ.get('SEED_ADMIN_EMAIL', 'isihaka4omary@gmail.com')
+        admin_password = os.environ.get('SEED_ADMIN_PASSWORD', 'admin12345')
+        admin = User.objects.filter(email=admin_email).first()
+        if admin is None:
             admin = User(
-                email='admin@phoneparts.com',
+                email=admin_email,
                 full_name='System Admin',
                 role='admin',
                 is_staff=True,
                 is_superuser=True,
             )
-            admin.set_password('admin123')
+            admin.set_password(admin_password)
             admin.save()
-            self.stdout.write(self.style.SUCCESS('Admin user created'))
+            self.stdout.write(self.style.SUCCESS(f'Admin user created ({admin_email})'))
+        else:
+            self.stdout.write(f'Admin user already exists ({admin_email})')
 
         # Create brands
         brand_names = [
@@ -148,4 +152,19 @@ class Command(BaseCommand):
                     total_parts += 1
 
         self.stdout.write(self.style.SUCCESS(f'Created {total_parts} spare parts'))
+
+        # Link all spare parts to a seller
+        seller, _ = Seller.objects.get_or_create(
+            name='Smart Tech.tz',
+            defaults={
+                'phone': '0625293720',
+                'email': 'smartTech@gmail.com',
+                'address': 'Dar es Salaam',
+                'latitude': '-6.792400',
+                'longitude': '39.208300',
+            }
+        )
+        linked = SparePart.objects.filter(seller__isnull=True).update(seller=seller)
+        self.stdout.write(self.style.SUCCESS(f'Linked {linked} spare parts to seller "{seller.name}"'))
+
         self.stdout.write(self.style.SUCCESS('Database seeded successfully!'))
